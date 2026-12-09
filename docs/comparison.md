@@ -305,7 +305,7 @@ writes the migration, and from then on bake reads the **table**.
 | Pattern used here | ActiveRecord | ActiveRecord | Data Mapper + Repository | Table (repository) + Entity | Model (table gateway) |
 | Fields declared in the class | yes, generated | no, read from the table at runtime | yes, generated | no, read from the table at runtime (listed in a generated docblock) | no; `$allowedFields` lists the writable ones |
 | Accessors | generated | magic properties | generated | magic properties | none; rows are arrays (`$product['name']`) |
-| File size | 118 lines, 1 edited by hand | 16 lines, 2 written by hand | official: 114 lines, ~15 by hand. template: 63 lines, 7 by hand | Table 71 + Entity 33 lines, ~10 edited by hand | 49 lines, 6 edited by hand |
+| File size | 119 lines, 1 edited by hand | 16 lines, 2 written by hand | official: 114 lines, ~15 by hand. template: 63 lines, 7 by hand | Table 71 + Entity 33 lines, ~10 edited by hand | 49 lines, 6 edited by hand |
 | Type and length of each field | yes: `OA\Property(type, format, maxLength)`, generated from the column | no; they are in the migration | yes: `ORM\Column(length, precision, scale)`, generated | the length, as `maxLength` in the baked validation | no; they are in the migration |
 | Allowed range of a value | yes: `OA\Property(maximum, minimum)`, by hand | no; it is in the `FormRequest` | yes: `Assert\Range`, by hand | yes: `greaterThanOrEqual` / `lessThanOrEqual`, by hand | yes: `$validationRules`, by hand |
 | Required fields | yes: `OA\Schema(required: [...])`, generated from `NOT NULL` | no; `required` in the `FormRequest` | yes: `Assert\NotBlank`, by hand | yes: `requirePresence` + `notEmptyString`, baked from `NOT NULL` (presence on create only; extended to updates by hand) | yes: `required` in `$validationRules`, by hand |
@@ -781,12 +781,13 @@ ones cannot drift apart.
 | | Gluo | Laravel | Symfony | CakePHP | CodeIgniter |
 |---|---|---|---|---|---|
 | Declared in | `#[OA\Get(path: ...)]` on the method | `routes/web.php` | `#[Route]` on the method | nowhere for the CRUD: the skeleton's fallback routes map `/products/edit/1` to `ProductsController::edit(1)` | `app/Config/Routes.php` |
-| Extra step | `php gluo openapi` rebuilds `public/docs/openapi.json` | none | none | none | none |
+| Extra step | `php gluo openapi` rebuilds `public/docs/openapi.json` and compiles it into `generated/routes.php` | none | none | none | none |
 | One line for the whole CRUD | no | `Route::resource(...)` | no (generated per action) | none needed (conventions) | `$routes->presenter(...)` |
 
-In Gluo the route table is the generated `openapi.json`. Forgetting `php gluo openapi`
-after changing an attribute gives a 404 with no error; `php gluo test` (and
-`php gluo openapi:check` on its own) warns when the file is stale.
+In Gluo the route table is `generated/routes.php`, compiled from the generated
+`openapi.json`. Forgetting `php gluo openapi` after changing an attribute gives a 404
+with no error; `php gluo test` (and `php gluo openapi:check` on its own) stops with an
+error when the file is stale.
 
 ## 11. Screens
 
@@ -794,7 +795,7 @@ after changing an attribute gives a 404 with no error; `php gluo test` (and
 |---|---|---|---|---|---|
 | Technology | React page calling the API | React page receiving props from the controller | Twig templates | PHP templates with the Form and Html helpers | PHP views with the form helper |
 | Generated | no | no | yes: list, show, new, edit, delete form | yes: list (paged, sortable), view, add, edit | no |
-| Written by hand | 1 page, 165 lines with paging and sorting, plus route and menu entry | 2 pages, 139 lines, plus type and menu entry | nothing | the login template, the logout link; 3 date inputs removed from the baked forms | 2 views, 56 lines |
+| Written by hand | 1 page, 174 lines with paging and sorting, plus route and menu entry | 2 pages, 139 lines, plus type and menu entry | nothing | the login template, the logout link; 3 date inputs removed from the baked forms | 2 views, 56 lines |
 | Styling | Tailwind components shipped with the starter | shadcn/ui components shipped with the kit | none; plain HTML | CakePHP's default stylesheet, shipped with the skeleton | none; plain HTML (Shield's login screens use Bootstrap) |
 | Typed links to the backend | no, paths are strings | yes, Wayfinder generates them | Twig `path()` by route name | `['controller' => ..., 'action' => ...]` arrays, resolved by the router | `site_url()` paths, or `url_to()` by route name |
 
@@ -891,7 +892,7 @@ Beyond what this application needed.
 | Queue, scheduler, events | not in the core: [message-queue-client](https://opensource.byjg.com/docs/php/message-queue-client/) for queues, `php gluo install` for cron jobs and workers, [MicroOrm observers](https://opensource.byjg.com/docs/php/micro-orm/observers) for changes to a table | yes | yes (Messenger) | events yes; queue as an official plugin (`cakephp/queue`), not installed | events yes; queue and scheduled tasks as official packages (`codeigniter4/queue`, `codeigniter4/tasks`), not installed |
 | Debug toolbar / profiler | no | no | yes | yes (DebugKit) | yes (debug toolbar) |
 | Static analysis configured | Psalm | Pint (style), Larastan | no | code style (PHP_CodeSniffer, `composer cs-check`); `phpstan.neon` and `psalm.xml` shipped, the tools not installed | no |
-| Composer packages (prod + dev) | 56 + 25 | 100 + 38 | official: 96 + 35. template: 98 + 35 | 22 + 71 | 5 + 30 |
+| Composer packages (prod + dev) | 56 + 25 | 101 + 38 | official: 96 + 35. template: 98 + 35 | 22 + 70 | 5 + 30 |
 
 ### HTTPS in development
 
@@ -961,7 +962,7 @@ Symfony column is the same for both builds unless a cell says otherwise.
 | Seed and test data | `db/base.sql`, `insert` in a migration | `database/seeders/`, `database/factories/` | `src/DataFixtures/` | `config/Seeds/`, `tests/Fixture/` | `app/Database/Seeds/` | Gluo seeds in SQL. Laravel and Symfony seed from PHP; Laravel's factories also feed the tests. CakePHP and CodeIgniter seed from PHP classes; CakePHP's fixtures feed the tests. |
 | Configuration | `config/` | `config/`, `.env` | `config/`, `.env`, `.env.dev`, `.env.test` | `config/` | `app/Config/`, `.env` | Gluo: one folder per environment (`dev`, `test`, `staging`, `prod`), where every `*.php` and every `*.env` file is loaded (the starter ships numbered PHP files and a `credentials.env`); environments inherit from each other. `config/.env` is an optional, git-ignored file for overrides on your own machine, with `config/.env.sample` as its template. Everything stays inside `config/`. Laravel: one PHP file per subject, values from a single `.env` at the project root. Symfony: YAML, one file per bundle under `config/packages/`, values from `.env` files at the project root, one per environment. CakePHP: `app.php`, plus a git-ignored `app_local.php` for the machine's values. CodeIgniter: one PHP class per subject in `app/Config/`, overridden by `.env`. |
 | Wiring the container | `config/<env>/04-…07-*.php` | `bootstrap/`, `app/Providers/` | `config/services.yaml`, `src/Kernel.php` | `src/Application.php` | `app/Config/Services.php` | Gluo, Laravel and Symfony build a class by reading the type hints of its constructor. They differ in who decides what the container may build. Gluo: the developer. `Autowire::rule()` autowires every class of a namespace you name (the starter does it for the controllers, in `07-controllers.php`), and a repository or service is bound one by one with `withInjectedConstructor()`, where you also choose singleton or per-use. A class that no rule or binding covers is not built. Laravel: the container builds any concrete class on request, with no registration. Symfony: `services.yaml` registers and autowires everything under `src/`. CakePHP: `Application::services()`, with autowiring off until a `ReflectionContainer` is added. CodeIgniter: no container; `Config\Services` has a static factory per service. |
-| Routes | — | `routes/` | — | `config/routes.php` | `app/Config/Routes.php` | Laravel, CakePHP and CodeIgniter have route files. Gluo and Symfony declare routes as attributes on the controller; Gluo then compiles them into `public/docs/openapi.json`. CakePHP's fallback routes map `/products/edit/1` to the controller by convention, so its CRUD needed no route. CodeIgniter declares it in one `presenter()` line. |
+| Routes | `generated/` | `routes/` | — | `config/routes.php` | `app/Config/Routes.php` | Laravel, CakePHP and CodeIgniter have route files. Gluo and Symfony declare routes as attributes on the controller; Gluo then compiles them into `public/docs/openapi.json`, and that into `generated/routes.php`. CakePHP's fallback routes map `/products/edit/1` to the controller by convention, so its CRUD needed no route. CodeIgniter declares it in one `presenter()` line. |
 | Web root | `public/` | `public/` | `public/` | `webroot/` | `public/` | The front controller is `app.php` in Gluo and `index.php` in the others. Gluo's also holds the generated OpenAPI spec and Swagger UI; Laravel's receives the built frontend in `public/build/`. CakePHP's web root is `webroot/`, with its default stylesheet. |
 | Screens | `frontend/` | `resources/` | `templates/`, `assets/` | `templates/` | `app/Views/` | Gluo: a separate package with its own `package.json`, `src/` and Docker image. Laravel: React pages in `resources/js/`, with `package.json`, `vite.config.ts` and `node_modules/` at the project root. Symfony: Twig templates, with JavaScript in `assets/` served through `importmap.php`, without Node. CakePHP: PHP templates per controller, baked. CodeIgniter: PHP views, written by hand. |
 | Other templates | `templates/` | `resources/views/` | `templates/` | `templates/layout/`, `email/`, `element/` | — | Gluo: e-mail templates and the terminal preload. Laravel: the single Blade page that hosts the React app. CakePHP: the layout, e-mail and reusable elements. CodeIgniter's Shield screens live in its package. |
@@ -995,7 +996,7 @@ Things that stand out:
   elsewhere, without touching the API. The other four frameworks' screens are part of
   the application.
 - **How many folders you start with.** Counting folders at the first level, without
-  dependencies and hidden ones: CodeIgniter 4, Gluo 9, Laravel 9, Symfony official 10,
+  dependencies and hidden ones: CodeIgniter 4, Laravel 9, Gluo 10, Symfony official 10,
   CakePHP 10, Symfony template 12 (two of those are the template's own `docs/` and
   `frankenphp/`). CodeIgniter puts almost everything under `app/`.
 

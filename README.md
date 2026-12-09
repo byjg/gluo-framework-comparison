@@ -95,7 +95,7 @@ notes, is in [docs/comparison.md](docs/comparison.md#15-project-layout).
 | Migrations | `db/` — plain SQL files | `database/migrations/` — PHP classes using the schema builder | `migrations/` — PHP classes wrapping generated SQL | `config/Migrations/` — PHP classes, reversible `change()` | `app/Database/Migrations/` — PHP classes using Forge |
 | Seed data | `db/base.sql` | `database/seeders/`, `database/factories/` | `src/DataFixtures/` | `config/Seeds/` | `app/Database/Seeds/` |
 | Configuration | `config/<env>/*.php` | `config/*.php`, `.env` | `config/packages/*.yaml`, `.env` | `config/app.php`, `config/app_local.php` | `app/Config/*.php`, `.env` |
-| Routes | — (attributes, compiled to `public/docs/openapi.json`) | `routes/` | — (attributes) | `config/routes.php` | `app/Config/Routes.php` |
+| Routes | `generated/` — compiled from the attributes, through `public/docs/openapi.json` | `routes/` | — (attributes) | `config/routes.php` | `app/Config/Routes.php` |
 | Screens | `frontend/` (separate package) | `resources/` | `templates/`, `assets/` | `templates/`, `webroot/` | `app/Views/` |
 | Command line | `gluo` | `artisan` | `bin/console` | `bin/cake` | `spark` |
 | Cache and logs | — (system temp) | `storage/`, `bootstrap/cache/` | `var/` | `tmp/`, `logs/` | `writable/` |
@@ -118,11 +118,11 @@ blank lines. Everything else came from a command.
 
 |                        | Composer packages (prod + dev) | Tests in the project |
 |------------------------|--------------------------------|----------------------|
-| **Gluo**               | 56 + 25                        | 49                   |
-| **Laravel**            | 100 + 38                       | 47                   |
+| **Gluo**               | 56 + 25                        | 53                   |
+| **Laravel**            | 101 + 38                       | 47                   |
 | **Symfony** (official) | 96 + 35                        | 8                    |
 | **Symfony** (template) | 98 + 35                        | 8                    |
-| **CakePHP**            | 22 + 71                        | 28                   |
+| **CakePHP**            | 22 + 70                        | 28                   |
 | **CodeIgniter**        | 5 + 30                         | 17                   |
 
 ## Can the code be generated from the model or the table?

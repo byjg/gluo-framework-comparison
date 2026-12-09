@@ -136,8 +136,8 @@ writes the Repository pattern instead (Model + Repository + Service + Controller
 their DI bindings). A single component is `codegen:model`, `codegen:controller`,
 `codegen:test`, and so on.
 
-`php gluo openapi` rebuilds `public/docs/openapi.json`, which is the routing table —
-without it the new endpoints answer 404.
+`php gluo openapi` rebuilds `public/docs/openapi.json` and compiles it into
+`generated/routes.php`, the routing table — without it the new endpoints answer 404.
 
 ## 5. Hand edits
 
