@@ -114,7 +114,9 @@ return [
     |
     */
 
-    'lottery' => [2, 100],
+    // SESSION_LOTTERY: the chance out of 100 (default 2). The benchmark of warmphp sets 0: under concurrent
+    // clients two sweeps can deadlock, and the request that runs one fails
+    'lottery' => [(int) env('SESSION_LOTTERY', 2), 100],
 
     /*
     |--------------------------------------------------------------------------
