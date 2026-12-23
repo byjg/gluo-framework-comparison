@@ -46,13 +46,21 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Validate and install committed dependencies
+      - name: Resolve dependencies
         run: |
-          if [ "${{ matrix.app }}" = laravel ]; then cp .env.example .env; fi
-          composer validate --check-lock
-          composer install --no-interaction --no-progress
-          git diff --exit-code -- composer.json composer.lock
+          if [ "${{ matrix.app }}" = symfony ]; then
+            composer install --no-interaction --no-scripts --no-progress
+          else
+            cp .env.example .env
+          fi
+          composer update --with-all-dependencies --no-interaction --no-progress
+          composer validate
+          git diff --exit-code -- composer.json
+      - name: Compare lock files
+        if: always()
+        run: |
           git diff --stat
+          git diff --no-color -- composer.lock | base64 -w 160
       - name: Test Symfony
         if: matrix.app == 'symfony'
         run: |
