@@ -9,7 +9,7 @@ CakePHP 5.4 + its ORM + the official Authentication plugin, with the screens gen
 bake. CakePHP ships no Docker setup, so MySQL runs from a hand-written compose file and
 PHP runs on the host. Soft delete comes from a community plugin, `muffin/trash`.
 
-Requirements: PHP >= 8.2 with `pdo_mysql` and `intl`, Composer, Docker (for MySQL only).
+Requirements: PHP >= 8.3 (8.4.1 to run the tests) with `pdo_mysql` and `intl`, Composer, Docker (for MySQL only).
 
 ## 1. Create the project
 

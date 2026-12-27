@@ -8,7 +8,7 @@ title: Building it with Gluo
 byjg/gluo 7.0 + MicroOrm + JWT API, with the bundled React frontend, on Docker with
 MySQL 8.4.
 
-Requirements: PHP >= 8.3, Composer, Docker.
+Requirements: PHP >= 8.4.1, Composer, Docker.
 
 Sources: the [Gluo documentation](https://opensource.byjg.com/docs/php/gluo/), its
 [unattended setup guide](https://opensource.byjg.com/docs/php/gluo/getting-started/unattended-setup) and the

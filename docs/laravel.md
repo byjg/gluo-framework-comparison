@@ -8,7 +8,7 @@ title: Building it with Laravel
 Laravel 13 + Eloquent + the official React starter kit (Inertia, Fortify login) + Sail
 (Docker, MySQL 8.4).
 
-Requirements: PHP >= 8.3, Composer, Docker.
+Requirements: PHP >= 8.4.1, Composer, Docker.
 
 ## 1. Create the project
 

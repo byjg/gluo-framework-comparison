@@ -8,7 +8,7 @@ title: "API: Laravel"
 Laravel 13 as a JSON API only, for Gluo's React SPA, unchanged: Eloquent, Passport (the
 first-party OAuth2 server) for the token, MySQL 8.4 in Docker, PHP on the host.
 
-Requirements: PHP >= 8.3, Composer, Docker.
+Requirements: PHP >= 8.4.1, Composer, Docker.
 
 ## Why Passport
 

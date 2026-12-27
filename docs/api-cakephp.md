@@ -9,7 +9,7 @@ CakePHP 5.4 as a JSON API only, for Gluo's React SPA, unchanged: the CakePHP ORM
 official Authentication plugin with its `Jwt` authenticator, `muffin/trash` for soft delete,
 MySQL 8.4 in Docker, PHP on the host.
 
-Requirements: PHP >= 8.2, Composer, Docker.
+Requirements: PHP >= 8.3 (8.4.1 to run the tests), Composer, Docker.
 
 ## Why the Jwt authenticator
 
